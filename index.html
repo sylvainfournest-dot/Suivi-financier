@@ -3,16 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#14293d">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <title>Suivi financier</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #14293d; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #14293d; font-family: system-ui, sans-serif; color: #fff; }
     iframe { width: 100%; height: 100%; border: none; display: block; }
+    #auth-box { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 24px; gap: 12px; }
+    input { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; width: 100%; max-width: 300px; }
+    button { padding: 10px 20px; border-radius: 8px; border: none; background: #3b82f6; color: #fff; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbx8e0ZkX6l3Z3k1yMfvhMOvDF_RcPIlVdnbiwSRn1hVpsCHRXXRUSp2CNFEhZFmLZJb/exec"></iframe>
+  <div id="auth-box" style="display:none;">
+    <p>Jeton d'accès requis</p>
+    <input type="password" id="token-input" placeholder="Colle ton APP_TOKEN">
+    <button onclick="saveToken()">Enregistrer</button>
+  </div>
+  <iframe id="app-frame" style="display:none;"></iframe>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8e0ZkX6l3Z3k1yMfvhMOvDF_RcPIlVdnbiwSRn1hVpsCHRXXRUSp2CNFEhZFmLZJb/exec";
+    const params = new URLSearchParams(window.location.search);
+    
+    if (params.get("token")) {
+      localStorage.setItem("suivi_app_token", params.get("token"));
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    function loadApp(token) {
+      const frame = document.getElementById("app-frame");
+      frame.src = `${SCRIPT_URL}?token=${encodeURIComponent(token)}`;
+      frame.style.display = "block";
+    }
+
+    function saveToken() {
+      const val = document.getElementById("token-input").value.trim();
+      if (val) {
+        localStorage.setItem("suivi_app_token", val);
+        document.getElementById("auth-box").style.display = "none";
+        loadApp(val);
+      }
+    }
+
+    const savedToken = localStorage.getItem("suivi_app_token");
+    if (savedToken) {
+      loadApp(savedToken);
+    } else {
+      document.getElementById("auth-box").style.display = "flex";
+    }
+  </script>
 </body>
 </html>
