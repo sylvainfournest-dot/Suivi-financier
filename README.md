@@ -1,5 +1,5 @@
-# M.I.D.A.S.
+# Edith
 
-Money Intelligence, Data & Analysis System
+Application privée de suivi financier personnel (PWA).
 
 Analyser. Prévoir. Maîtriser.
