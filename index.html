@@ -28,14 +28,10 @@
   <div id="auth-box" style="display:none;">
     <img src="icon.svg" width="84" height="84" alt=""><div class="brand">EDITH</div><div class="tagline">Analyser. Prévoir. Maîtriser.</div>
     <p>Jeton d'accès requis</p>
-    <input type="password" id="token-input" placeholder="Jeton d'accès" autocomplete="off">
-    <button onclick="saveToken()">Ouvrir</button>
+    <input type="password" id="token-input" placeholder="Colle ton APP_TOKEN">
+    <button onclick="saveToken()">Enregistrer</button>
   </div>
-  <!-- Le jeton part dans le corps d'un POST vers l'iframe, jamais dans l'URL. -->
-  <form id="app-form" method="POST" style="display:none;">
-    <input type="hidden" name="token" id="app-token">
-  </form>
-  <iframe id="app-frame" name="app-frame" style="display:none;"></iframe>
+  <iframe id="app-frame" style="display:none;"></iframe>
 
   <script>
     const splash = document.getElementById('splash');
@@ -43,33 +39,34 @@
     document.getElementById('app-frame').addEventListener('load', dismissSplash);
     setTimeout(dismissSplash, 2200);
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8e0ZkX6l3Z3k1yMfvhMOvDF_RcPIlVdnbiwSRn1hVpsCHRXXRUSp2CNFEhZFmLZJb/exec";
-
-    // Nettoyage : supprime l'ancien jeton stocké sur l'appareil et un éventuel ?token= dans l'URL.
-    localStorage.removeItem("suivi_app_token");
-    if (window.location.search) {
+    const params = new URLSearchParams(window.location.search);
+    
+    if (params.get("token")) {
+      localStorage.setItem("suivi_app_token", params.get("token"));
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
-    // Le jeton reste en mémoire le temps de la session : il faut le ressaisir à chaque rechargement.
     function loadApp(token) {
-      const form = document.getElementById("app-form");
       const frame = document.getElementById("app-frame");
-      form.action = SCRIPT_URL;
-      form.target = "app-frame";
-      document.getElementById("app-token").value = token;
-      document.getElementById("auth-box").style.display = "none";
+      frame.src = `${SCRIPT_URL}?token=${encodeURIComponent(token)}`;
       frame.style.display = "block";
-      form.submit();
     }
 
     function saveToken() {
-      const input = document.getElementById("token-input");
-      const val = input.value.trim();
-      input.value = "";
-      if (val) loadApp(val);
+      const val = document.getElementById("token-input").value.trim();
+      if (val) {
+        localStorage.setItem("suivi_app_token", val);
+        document.getElementById("auth-box").style.display = "none";
+        loadApp(val);
+      }
     }
 
-    document.getElementById("auth-box").style.display = "flex";
+    const savedToken = localStorage.getItem("suivi_app_token");
+    if (savedToken) {
+      loadApp(savedToken);
+    } else {
+      document.getElementById("auth-box").style.display = "flex";
+    }
   </script>
 </body>
 </html>
